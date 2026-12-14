@@ -379,7 +379,12 @@ class CatalogsClient(AsyncBaseCatalogsClient, AsyncCatalogsSearchClient):
             catalog_id: The ID of the catalog to delete.
             request: The FastAPI request object.
             **kwargs: Additional keyword arguments.
+
+        Raises:
+            NotFoundError: If the catalog does not exist.
         """
+        # 404s for a Collection id, so this route never deletes a Collection
+        await self.database.find_catalog(catalog_id, request=request)
         await self.database.delete_catalog(catalog_id, refresh=True, request=request)
 
     @staticmethod

@@ -516,6 +516,18 @@ async def test_get_nonexistent_catalog(app_client):
 
 
 @pytest.mark.asyncio
+async def test_delete_catalog_rejects_collection(app_client):
+    """The catalogs delete route never deletes a collection."""
+    await create_collection(app_client, "not-a-catalog")
+
+    resp = await app_client.delete("/catalogs/not-a-catalog")
+    assert resp.status_code == 404
+
+    resp = await app_client.get("/collections/not-a-catalog")
+    assert resp.status_code == 200
+
+
+@pytest.mark.asyncio
 async def test_create_sub_catalog(app_client):
     """Test creating a sub-catalog."""
     # First create a parent catalog
