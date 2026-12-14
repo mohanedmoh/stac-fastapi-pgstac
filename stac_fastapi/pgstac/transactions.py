@@ -277,6 +277,18 @@ class TransactionsClient(AsyncBaseTransactionsClient, ClientValidateMixIn):
     ) -> Response:
         """Delete collection."""
         async with request.app.state.get_connection(request, "w") as conn:
+            q, p = render(
+                """
+                SELECT * FROM get_collection(:id::text);
+                """,
+                id=collection_id,
+            )
+            existing = await conn.fetchval(q, *p)
+
+            # pgstac stores Catalogs as collections, but they aren't exposed as such
+            if existing and existing.get("type") == "Catalog":
+                raise NotFoundError(f"Collection {collection_id} does not exist.")
+
             await dbfunc(conn, "delete_collection", collection_id)
 
         return JSONResponse({"deleted collection": collection_id})

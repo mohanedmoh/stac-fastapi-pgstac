@@ -1440,6 +1440,18 @@ async def test_collections_endpoint_filters_out_catalogs(app_client):
 
 
 @pytest.mark.asyncio
+async def test_delete_collection_rejects_catalog(app_client):
+    """The collections delete route never deletes a catalog."""
+    await create_catalog(app_client, "not-a-collection")
+
+    resp = await app_client.delete("/collections/not-a-collection")
+    assert resp.status_code == 404
+
+    resp = await app_client.get("/catalogs/not-a-collection")
+    assert resp.status_code == 200
+
+
+@pytest.mark.asyncio
 async def test_update_catalog_collection_preserves_parent_ids(app_client):
     """Test that updating a collection via scoped route preserves all parent_ids (poly-hierarchy)."""
     # Create two catalogs
